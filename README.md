@@ -9,7 +9,7 @@ visitor ──HTTPS──▶ Caddy (this repo) ──proxy network──▶ land
                                                     ├─▶ minigames:3000         minigames.irmahs.dev
                                                     ├─▶ realms:3000            realms.irmahs.dev
                                                     ├─▶ alma-housila:3000      alma-housila.irmahs.dev (admins only)
-                                                    └─▶ irma-in-paris:3000     irma-in-paris.irmahs.dev
+                                                    └─▶ irma-in-paris:3000     paris.irmahs.dev (and irma-in-paris.irmahs.dev, its old address)
 ```
 
 ## Layout
