@@ -1,6 +1,6 @@
 # proxy
 
-The Caddy server in front of every site on the irmahs.dev server. It holds ports 80 and 443, gets the HTTPS certificates, and routes each hostname to its app over the shared `proxy` Docker network. Every site also gets the same `/.well-known/security.txt`.
+The Caddy server in front of every site on the irmahs.dev server. It holds ports 80 and 443, gets the HTTPS certificates, and routes each hostname to its app over the shared `proxy` Docker network. Every site also gets the same `/.well-known/security.txt`. It only answers visitors who come through Cloudflare.
 
 ```
 visitor ──HTTPS──▶ Caddy (this repo) ──proxy network──▶ landing-page:3000      irmahs.dev
@@ -47,6 +47,14 @@ scripts/cutover.sh     one time: takes 80/443 over from landing-page's Caddy
    ```
 
 The deploy reloads Caddy, which does not drop connections. No other site restarts.
+
+## Only through Cloudflare
+
+Caddy closes the connection on anyone who comes straight to the server's address, so nobody can skip Cloudflare or invent the visitor address (`CF-Connecting-IP`) that the apps use for their limits. `import common` does it for every site. A new subdomain therefore has to be **Proxied**: one set to DNS only answers nobody.
+
+The ranges in `caddy/Caddyfile` are the ones Cloudflare publishes at https://www.cloudflare.com/ips/. They rarely change; if some visitors suddenly get a Cloudflare error 520, compare them first.
+
+Private addresses are allowed too, because deploys check a site from the server itself and Docker shows IPv6 visitors as coming from its own gateway. That leaves the server's IPv6 address open to direct visits. Closing it takes a firewall in front of the server (Hetzner Cloud: ports 80 and 443 from Cloudflare's ranges only, port 22 open for the deploys).
 
 ## Making an app private
 
