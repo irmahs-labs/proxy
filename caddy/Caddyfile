@@ -121,9 +121,8 @@ alma-housila.irmahs.dev {
 
 # Irma in Paris (irmahs-labs/irma-in-paris): the app and its /api. Anyone can
 # look; only admins add places and photos, which the app checks itself
-# with the account service. It is moving to paris.irmahs.dev; the old address
-# still answers until the app and everything that links to it have moved.
-paris.irmahs.dev, irma-in-paris.irmahs.dev {
+# with the account service.
+paris.irmahs.dev {
 	import common
 	handle {
 		reverse_proxy irma-in-paris:3000
