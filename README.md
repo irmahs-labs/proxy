@@ -52,9 +52,18 @@ The deploy reloads Caddy, which does not drop connections. No other site restart
 
 Caddy closes the connection on anyone who comes straight to the server's address, so nobody can skip Cloudflare or invent the visitor address (`CF-Connecting-IP`) that the apps use for their limits. `import common` does it for every site. A new subdomain therefore has to be **Proxied**: one set to DNS only answers nobody.
 
-The ranges in `caddy/Caddyfile` are the ones Cloudflare publishes at https://www.cloudflare.com/ips/. They rarely change; if some visitors suddenly get a Cloudflare error 520, compare them first.
+The ranges in `caddy/Caddyfile` are the ones Cloudflare publishes at https://www.cloudflare.com/ips/. The server's firewall, `irmahs-dev-web` in the Hetzner Console, lists the same ones. They rarely change, but when they do, both lists need the new ones. If some visitors suddenly get a Cloudflare error, compare them first: 522 points to the firewall, 520 to the Caddyfile.
 
-Private addresses are allowed too, because deploys check a site from the server itself and Docker shows IPv6 visitors as coming from its own gateway. That leaves the server's IPv6 address open to direct visits. Closing it takes a firewall in front of the server (Hetzner Cloud: ports 80 and 443 from Cloudflare's ranges only, port 22 open for the deploys).
+Private addresses are allowed too, because deploys check a site from the server itself and Docker shows IPv6 visitors as coming from its own gateway. So Caddy alone can't refuse direct visits over IPv6; the firewall does. Its inbound rules:
+
+| Rule | Protocol and port | Who gets in |
+|---|---|---|
+| ssh | TCP 22 | Anyone, for the deploys and the admin login |
+| http | TCP 80 | Cloudflare's ranges only |
+| https | TCP 443 | Cloudflare's ranges only |
+| ping | ICMP | Anyone |
+
+UDP 443 (HTTP/3) stays closed: Cloudflare doesn't use it to reach the server, and visitors still get HTTP/3 from Cloudflare.
 
 ## Making an app private
 
