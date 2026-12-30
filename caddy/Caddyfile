@@ -119,6 +119,19 @@ alma-housila.irmahs.dev {
 	}
 }
 
+# Sandbox (irmahs-labs/sandbox): Irma's experiments, a static site for the
+# admins only, on Alma Housila's list. The account service reads the visitor's
+# cookies to let them in; the experiments never receive them.
+sandbox.irmahs.dev {
+	import common
+	import admins-only alma-housila
+	handle {
+		reverse_proxy sandbox:3000 {
+			header_up -Cookie
+		}
+	}
+}
+
 # Irma in Paris (irmahs-labs/irma-in-paris): the app and its /api. Anyone can
 # look; only admins add places and photos, which the app checks itself
 # with the account service.
